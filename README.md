@@ -15,7 +15,7 @@ Design rationale, packet-capture analysis, results and discussion are in the **T
 | Architecture diagram + addressing plan | `ARCHITECTURE.md` |
 | Packet capture evidence | `captures/*.pcapng` and `captures/Annotated_Screenshots.pdf` |
 | Experimental evaluation | `experimental-evaluation/` (raw CSV/JSON, summary, charts) and Section 7 of the report |
-| Technical report | `Technical_Report.pdf` |
+| Technical report | `ConnectNow_Technical_Report.pdf` |
 | Setup and reproducibility | this `README.md` |
 | AI-use disclosure | `AI_DISCLOSURE.md` |
 | Working POC | `server/`, `public/`, `coturn/`, `scripts/` (run it with sections 3–5) |
