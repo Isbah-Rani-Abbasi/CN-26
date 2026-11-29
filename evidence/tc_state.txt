@@ -1,0 +1,11 @@
+=== r1
+qdisc noqueue 0: dev lo root refcnt 2 
+qdisc noqueue 0: dev r1-eth0 root refcnt 2 
+qdisc noqueue 0: dev r1-eth1 root refcnt 2 
+=== r2
+qdisc noqueue 0: dev lo root refcnt 2 
+qdisc noqueue 0: dev r2-eth0 root refcnt 2 
+qdisc noqueue 0: dev r2-eth1 root refcnt 2 
+=== turn1
+qdisc noqueue 0: dev lo root refcnt 2 
+qdisc noqueue 0: dev turn1-eth0 root refcnt 2 
