@@ -1,0 +1,9 @@
+{
+  "name": "webrtc-lab-signaling",
+  "version": "1.0.0",
+  "description": "Self-hosted WebRTC signaling (WSS) + static HTTPS server with TURN REST credentials",
+  "main": "signaling-server.js",
+  "scripts": { "start": "node signaling-server.js", "test": "node test-client.js" },
+  "engines": { "node": ">=18" },
+  "dependencies": { "ws": "^8.18.0" }
+}
