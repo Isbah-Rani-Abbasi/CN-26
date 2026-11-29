@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stage 1 - Environment Check</title>
+    <style>
+        body { font-family: Arial, sans-serif; background: #f1f5f9; color: #1e293b; margin: 0; }
+        main { max-width: 720px; margin: 40px auto; background: white; padding: 28px; border-radius: 12px; box-shadow: 0 3px 12px rgba(0,0,0,.06); }
+        h1 { color: #2563eb; margin-top: 0; }
+        li { padding: 10px 0; border-bottom: 1px solid #e2e8f0; list-style: none; display: flex; gap: 10px; }
+        ul { padding: 0; }
+        .icon { width: 1.5em; flex-shrink: 0; }
+        .detail { color: #64748b; font-size: 13px; display: block; margin-top: 3px; }
+        button { background: #2563eb; color: white; border: none; padding: 10px 16px; border-radius: 7px; font-weight: bold; cursor: pointer; }
+    </style>
+</head>
+<body>
+<main>
+    <h1>Stage 1: Environment Check</h1>
+    <p>Each line below tests one thing the calling app will need.</p>
+    <ul id="results"></ul>
+    <button id="micBtn">Test microphone</button>
+</main>
+<script src="config.js"></script>
+<script src="check.js"></script>
+</body>
+</html>

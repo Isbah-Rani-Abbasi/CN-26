@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ConnectNow - WebRTC Voice + Video + Text</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app">
+
+    <header class="app-header">
+        <div>
+            <h1>ConnectNow</h1>
+            <p class="subtitle">WebRTC voice &amp; video calling with real-time chat</p>
+        </div>
+        <span id="serverBadge" class="badge badge-off">Offline</span>
+    </header>
+
+    <!-- Room -->
+    <section class="card">
+        <h2>Room</h2>
+        <form id="roomForm" class="row">
+            <input id="roomInput" type="text" placeholder="Enter room ID, e.g. room123"
+                   maxlength="32" autocomplete="off" aria-label="Room ID">
+            <button id="joinBtn" type="submit" class="btn btn-primary">Join room</button>
+        </form>
+        <p id="roomStatus" class="status">Not connected</p>
+    </section>
+
+    <div class="grid">
+
+        <!-- Call: video tiles, devices, call controls -->
+        <section class="card call-card">
+            <h2>Call</h2>
+            <div class="videos">
+                <div id="localTile" class="tile local">
+                    <video id="localVideo" autoplay playsinline muted></video>
+                    <div id="localOverlay" class="tile-overlay">Camera off</div>
+                    <span class="tile-label">You</span>
+                </div>
+                <div id="remoteTile" class="tile">
+                    <!-- Plays the other person's audio AND video -->
+                    <video id="remoteVideo" autoplay playsinline></video>
+                    <div id="remoteOverlay" class="tile-overlay">No video</div>
+                    <span class="tile-label">Peer</span>
+                </div>
+            </div>
+            <div class="peers-text">
+                <p id="localState" class="peer-state">Not in a room</p>
+                <p id="remoteState" class="peer-state">No one here yet</p>
+            </div>
+
+            <div class="mic">
+                <div class="row">
+                    <select id="micSelect" aria-label="Microphone">
+                        <option value="">Default microphone</option>
+                    </select>
+                    <select id="cameraSelect" aria-label="Camera">
+                        <option value="">Default camera</option>
+                    </select>
+                </div>
+                <div class="row devices-row">
+                    <label class="check"><input id="useCamera" type="checkbox" checked> Use camera (video call)</label>
+                    <button id="micBtn" type="button" class="btn btn-small">Test devices</button>
+                </div>
+                <div class="meter" title="Microphone level"><div id="micMeter" class="meter-fill"></div></div>
+                <p id="micStatus" class="status">Microphone off</p>
+            </div>
+
+            <div class="controls">
+                <button id="callBtn" class="btn btn-green" disabled>Call</button>
+                <button id="answerBtn" class="btn btn-primary" disabled>Answer</button>
+                <button id="muteBtn" class="btn btn-grey" disabled>Mute</button>
+                <button id="cameraBtn" class="btn btn-grey" disabled>Camera off</button>
+                <button id="hangupBtn" class="btn btn-red" disabled>Hang up</button>
+            </div>
+            <p id="callStatus" class="status center">No active call</p>
+        </section>
+
+        <!-- Chat -->
+        <section class="card chat">
+            <h2>Chat</h2>
+            <div id="chatMessages" class="chat-messages" aria-live="polite">
+                <p class="empty">Messages appear here once a call is connected.</p>
+            </div>
+            <form id="chatForm" class="row">
+                <input id="messageInput" type="text" placeholder="Chat opens when a call connects"
+                       maxlength="500" autocomplete="off" aria-label="Message" disabled>
+                <button id="sendBtn" type="submit" class="btn btn-primary" disabled>Send</button>
+            </form>
+        </section>
+
+    </div>
+
+    <!-- Metrics: live values from getStats(), updated every second during a call -->
+    <section class="card">
+        <h2>Call metrics <span id="iceMode" class="tag"></span></h2>
+
+        <!-- Label the next call so the recording says which experiment it belongs to -->
+        <div class="experiment">
+            <label>Condition
+                <select id="conditionSelect">
+                    <option value="">Not an experiment</option>
+                    <option value="C1">C1: 0 ms, 0% loss</option>
+                    <option value="C2">C2: 100 ms, 2% loss</option>
+                    <option value="C3">C3: 200 ms, 5% loss</option>
+                </select>
+            </label>
+            <label>Run
+                <input id="runInput" type="number" min="1" max="99" value="1">
+            </label>
+        </div>
+
+        <div class="metrics">
+            <div class="metric"><span class="metric-label">Call setup</span><span id="mSetup" class="metric-value">–</span></div>
+            <div class="metric"><span class="metric-label">ICE gathering</span><span id="mIce" class="metric-value">–</span></div>
+            <div class="metric"><span class="metric-label">RTT</span><span id="mRtt" class="metric-value">–</span></div>
+            <div class="metric"><span class="metric-label">Jitter</span><span id="mJitter" class="metric-value">–</span></div>
+            <div class="metric"><span class="metric-label">Packet loss</span><span id="mLoss" class="metric-value">–</span></div>
+            <div class="metric"><span class="metric-label">Audio bitrate</span><span id="mBitrate" class="metric-value">–</span></div>
+            <div class="metric"><span class="metric-label">Path</span><span id="mPath" class="metric-value">–</span></div>
+            <div class="metric"><span class="metric-label">Codec</span><span id="mCodec" class="metric-value">–</span></div>
+            <div class="metric"><span class="metric-label">Concealed audio</span><span id="mConcealed" class="metric-value">–</span></div>
+            <div class="metric"><span class="metric-label">Video received</span><span id="mVideo" class="metric-value">–</span></div>
+        </div>
+    </section>
+
+    <!-- Every connected call is saved here (in this browser) for the analysis -->
+    <section class="card">
+        <div class="log-header">
+            <h2>Recorded calls <span id="recordCount" class="tag">0</span></h2>
+            <div class="row">
+                <button id="exportCsvBtn" class="btn btn-small">Export CSV</button>
+                <button id="exportJsonBtn" class="btn btn-small">Export JSON</button>
+                <button id="clearRecordsBtn" class="btn btn-small">Clear</button>
+                <a href="analysis.html" class="btn btn-small btn-link">Analyse →</a>
+            </div>
+        </div>
+        <div class="table-wrap">
+            <table class="records">
+                <thead>
+                    <tr>
+                        <th>Time</th><th>Role</th><th>Cond.</th><th>Run</th><th>Path</th>
+                        <th>Setup ms</th><th>ICE ms</th><th>RTT ms</th><th>Jitter ms</th>
+                        <th>Loss %</th><th>kbps</th><th>Length s</th>
+                    </tr>
+                </thead>
+                <tbody id="recordsBody"></tbody>
+            </table>
+        </div>
+        <p class="status">Each browser saves what it measured. Calls that never connect are not saved.</p>
+    </section>
+
+    <!-- Event log: timestamps help line up the app with Wireshark captures -->
+    <section class="card">
+        <div class="log-header">
+            <h2>Event log</h2>
+            <button id="clearLogBtn" class="btn btn-small">Clear</button>
+        </div>
+        <ol id="eventLog" class="log"></ol>
+    </section>
+
+</div>
+
+<script src="config.js"></script>
+<script src="signaling.js"></script>
+<script src="media.js"></script>
+<script src="call.js"></script>
+<script src="stats.js"></script>
+<script src="recorder.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

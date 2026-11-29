@@ -1,0 +1,360 @@
+/* ---------- Base ---------- */
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+    font-family: "Segoe UI", Arial, sans-serif;
+    background: #f1f5f9;
+    color: #1e293b;
+    line-height: 1.4;
+}
+
+.app {
+    max-width: 960px;
+    margin: 32px auto;
+    padding: 0 16px;
+}
+
+/* ---------- Header ---------- */
+
+.app-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+}
+
+h1 { color: #2563eb; font-size: 28px; }
+h2 { font-size: 17px; margin-bottom: 14px; }
+.subtitle { color: #64748b; }
+
+/* ---------- Badges & tags ---------- */
+
+.badge {
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+}
+.badge-off  { background: #e2e8f0; color: #475569; }
+.badge-wait { background: #fef3c7; color: #92400e; }
+.badge-ok   { background: #dcfce7; color: #166534; }
+.badge-err  { background: #fee2e2; color: #991b1b; }
+
+.tag {
+    font-size: 12px;
+    font-weight: 600;
+    background: #e0e7ff;
+    color: #3730a3;
+    padding: 2px 8px;
+    border-radius: 6px;
+    margin-left: 6px;
+    vertical-align: middle;
+}
+
+/* ---------- Cards & layout ---------- */
+
+.card {
+    background: white;
+    padding: 22px;
+    border-radius: 12px;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.06);
+    margin-bottom: 18px;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+}
+.grid .card { margin-bottom: 18px; }
+
+.row { display: flex; gap: 10px; }
+.row input { flex: 1; }
+
+.status { margin-top: 12px; color: #64748b; font-size: 14px; }
+.status.error { color: #dc2626; }
+.center { text-align: center; }
+
+/* ---------- Inputs & buttons ---------- */
+
+input {
+    padding: 11px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 15px;
+    min-width: 0;
+}
+input:focus { outline: 2px solid #93c5fd; border-color: #2563eb; }
+input:disabled { background: #f8fafc; }
+
+.btn {
+    border: none;
+    padding: 11px 18px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    color: white;
+    cursor: pointer;
+    white-space: nowrap;
+}
+.btn:hover:not(:disabled) { filter: brightness(0.92); }
+.btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+.btn-primary { background: #2563eb; }
+.btn-green   { background: #16a34a; }
+.btn-grey    { background: #64748b; }
+.btn-red     { background: #dc2626; }
+.btn-small   { background: #e2e8f0; color: #334155; padding: 5px 12px; font-size: 13px; }
+a.btn        { text-decoration: none; display: inline-block; }
+.btn-link    { background: #dbeafe; color: #1d4ed8; }
+
+/* ---------- Voice call ---------- */
+
+.peers {
+    display: flex;
+    gap: 14px;
+    margin-bottom: 18px;
+}
+
+.peer {
+    flex: 1;
+    background: #f8fafc;
+    border-radius: 10px;
+    padding: 18px 10px;
+    text-align: center;
+}
+
+.avatar {
+    width: 64px;
+    height: 64px;
+    margin: 0 auto 10px;
+    border-radius: 50%;
+    background: #2563eb;
+    color: white;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.avatar-empty { background: #cbd5e1; }
+.avatar.present { background: #16a34a; }
+
+.peer-state { font-size: 13px; color: #64748b; }
+
+.mic { margin-bottom: 18px; }
+.mic .status { margin-top: 6px; }
+
+select {
+    flex: 1;
+    min-width: 0;
+    padding: 8px 10px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 14px;
+    background: white;
+}
+
+.meter {
+    height: 8px;
+    margin-top: 10px;
+    background: #e2e8f0;
+    border-radius: 999px;
+    overflow: hidden;
+}
+.meter-fill {
+    height: 100%;
+    width: 0;
+    background: #16a34a;
+    transition: width 60ms linear;
+}
+.meter-fill.muted { background: #94a3b8; }
+
+.controls {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+}
+
+/* ---------- Chat ---------- */
+
+.chat { display: flex; flex-direction: column; }
+
+.chat-messages {
+    flex: 1;
+    min-height: 200px;
+    max-height: 260px;
+    overflow-y: auto;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 12px;
+    margin-bottom: 12px;
+}
+
+.empty {
+    color: #94a3b8;
+    text-align: center;
+    margin-top: 70px;
+    font-size: 14px;
+}
+
+.message {
+    background: #dbeafe;
+    padding: 8px 12px;
+    border-radius: 10px;
+    margin-bottom: 8px;
+    width: fit-content;
+    max-width: 85%;
+    overflow-wrap: anywhere;
+}
+.message.mine { background: #dcfce7; margin-left: auto; }
+.chat-note {
+    text-align: center;
+    font-size: 12px;
+    color: #94a3b8;
+    margin: 6px 0 10px;
+}
+
+.message .sender { display: block; font-size: 12px; font-weight: 700; color: #475569; }
+
+/* ---------- Metrics ---------- */
+
+.metrics {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    gap: 10px;
+}
+
+.metric {
+    background: #f8fafc;
+    border-radius: 8px;
+    padding: 12px;
+}
+.metric-label { display: block; font-size: 12px; color: #64748b; }
+.metric-value { display: block; font-size: 20px; font-weight: 700; margin-top: 4px; }
+
+/* ---------- Experiment labels ---------- */
+
+.experiment {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-bottom: 14px;
+    font-size: 13px;
+    color: #475569;
+}
+.experiment label { display: flex; align-items: center; gap: 8px; }
+.experiment select { flex: none; }
+.experiment input { width: 70px; padding: 7px 9px; font-size: 14px; }
+
+/* ---------- Recorded calls table ---------- */
+
+.table-wrap { overflow-x: auto; margin-top: 10px; }
+
+.records {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    white-space: nowrap;
+}
+.records th, .records td { padding: 7px 8px; text-align: right; border-bottom: 1px solid #e2e8f0; }
+.records th:nth-child(-n+5), .records td:nth-child(-n+5) { text-align: left; }
+.records th { color: #64748b; font-weight: 600; }
+.records tbody:empty::after {
+    content: "No calls recorded yet.";
+    display: block;
+    padding: 12px 8px;
+    color: #94a3b8;
+}
+
+/* ---------- Event log ---------- */
+
+.log-header { display: flex; justify-content: space-between; align-items: baseline; }
+
+.log {
+    list-style: none;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 13px;
+    max-height: 200px;
+    overflow-y: auto;
+    background: #0f172a;
+    color: #e2e8f0;
+    border-radius: 8px;
+    padding: 10px 12px;
+}
+.log:empty::before { content: "No events yet."; color: #64748b; }
+.log li { padding: 2px 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.log .time { color: #64748b; margin-right: 8px; }
+.log .out  { color: #93c5fd; }
+.log .in   { color: #86efac; }
+.log .err  { color: #fca5a5; }
+
+/* ---------- Small screens ---------- */
+
+@media (max-width: 700px) {
+    .grid { grid-template-columns: 1fr; gap: 0; }
+    .app { margin: 16px auto; }
+    .app-header { flex-direction: column; align-items: flex-start; gap: 8px; }
+}
+
+/* ---------- Video call (v4) ---------- */
+
+.call-card { grid-column: 1 / -1; }   /* video tiles use the full width */
+
+.videos {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+.tile {
+    position: relative;
+    aspect-ratio: 4 / 3;
+    background: #0f172a;
+    border-radius: 10px;
+    overflow: hidden;
+}
+.tile video { width: 100%; height: 100%; object-fit: cover; display: block; }
+.tile.local video { transform: scaleX(-1); } /* mirror yourself, like a normal video call */
+
+.tile-overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #0f172a;
+    color: #94a3b8;
+    font-size: 15px;
+}
+.tile.has-video .tile-overlay { display: none; }
+
+.tile-label {
+    position: absolute;
+    left: 8px;
+    bottom: 8px;
+    background: rgba(0, 0, 0, 0.55);
+    color: white;
+    font-size: 12px;
+    padding: 2px 8px;
+    border-radius: 6px;
+}
+
+.peers-text {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin: 8px 0 14px;
+    text-align: center;
+}
+
+.devices-row { margin-top: 10px; align-items: center; justify-content: space-between; }
+.check { display: flex; align-items: center; gap: 6px; font-size: 14px; color: #475569; }
+
+@media (max-width: 700px) {
+    .videos, .peers-text { grid-template-columns: 1fr; }
+}
+.check input { flex: none; width: auto; padding: 0; }
+.mic .row select { flex: 1; min-width: 0; }

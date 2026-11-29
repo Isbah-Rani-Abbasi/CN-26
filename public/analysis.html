@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ConnectNow - Experiment Analysis</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .viz-root {
+            --surface-1: #ffffff;
+            --text-primary: #0b0b0b;
+            --text-secondary: #52514e;
+            --text-muted: #8a8984;
+            --grid: #e7e6e2;
+            --series-1: #2a78d6; /* Direct P2P */
+            --series-2: #eb6834; /* TURN relay */
+        }
+
+        .toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+        .toolbar label { font-size: 14px; color: #475569; display: flex; align-items: center; gap: 8px; }
+        .toolbar select { flex: none; }
+        .file-btn { position: relative; overflow: hidden; }
+        .file-btn input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+
+        .warnings { margin-top: 12px; padding-left: 18px; color: #92400e; font-size: 13px; }
+        .warnings li { margin: 3px 0; }
+
+        .results th, .results td { text-align: right; }
+        .results th:first-child, .results td:first-child,
+        #resultsHead th:nth-child(2), #resultsBody td:nth-child(2) { text-align: left; }
+        .results tr.group-start td { border-top: 2px solid #cbd5e1; }
+        .swatch { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
+
+        .legend { display: flex; gap: 18px; font-size: 13px; color: var(--text-secondary); margin-bottom: 8px; }
+        .charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px; }
+        .chart h3 { font-size: 14px; margin-bottom: 4px; color: var(--text-primary); }
+        .chart .sub { font-size: 12px; color: var(--text-muted); margin-bottom: 6px; }
+        .chart svg { width: 100%; height: auto; display: block; overflow: visible; }
+        .chart .axis-label { fill: var(--text-muted); font-size: 11px; }
+        .chart .cond-label { fill: var(--text-secondary); font-size: 12px; }
+        .chart .hit { fill: transparent; cursor: pointer; }
+        .chart .bar.dim { opacity: 0.35; }
+
+        .tooltip {
+            position: fixed;
+            pointer-events: none;
+            background: #0f172a;
+            color: #f8fafc;
+            font-size: 12px;
+            line-height: 1.45;
+            padding: 8px 10px;
+            border-radius: 8px;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2);
+            z-index: 10;
+            white-space: nowrap;
+        }
+        .tooltip[hidden] { display: none; }
+        .tooltip b { font-weight: 700; }
+        .notes { font-size: 13px; color: #64748b; line-height: 1.6; }
+        .notes li { margin-left: 18px; }
+    </style>
+</head>
+<body>
+<div class="app viz-root">
+
+    <header class="app-header">
+        <div>
+            <h1>Experiment analysis</h1>
+            <p class="subtitle">Mean ± standard deviation across runs, per condition and mode</p>
+        </div>
+        <a class="btn btn-small" href="index.html">← Back to app</a>
+    </header>
+
+    <!-- 1. Data -->
+    <section class="card">
+        <h2>Data</h2>
+        <div class="toolbar">
+            <span class="btn btn-primary file-btn">Load exported CSV / JSON
+                <input id="fileInput" type="file" accept=".csv,.json" multiple aria-label="Load exported files">
+            </span>
+            <button id="reloadBtn" class="btn btn-small">Reload this browser's calls</button>
+            <button id="clearFilesBtn" class="btn btn-small">Forget loaded files</button>
+            <label>Measured by
+                <select id="roleSelect">
+                    <option value="caller">Caller</option>
+                    <option value="callee">Callee</option>
+                    <option value="both">Both sides</option>
+                </select>
+            </label>
+        </div>
+        <p id="dataStatus" class="status">Loading…</p>
+        <ul id="warnings" class="warnings"></ul>
+    </section>
+
+    <!-- 2. Results table -->
+    <section class="card">
+        <div class="log-header">
+            <h2>Results (mean ± SD)</h2>
+            <div class="row">
+                <button id="exportResultsBtn" class="btn btn-small">Export results CSV</button>
+                <button id="copyMarkdownBtn" class="btn btn-small">Copy as Markdown</button>
+            </div>
+        </div>
+        <div class="table-wrap">
+            <table class="records results">
+                <thead id="resultsHead"></thead>
+                <tbody id="resultsBody"></tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- 3. Relay overhead -->
+    <section class="card">
+        <h2>Relay overhead (TURN − P2P)</h2>
+        <div class="table-wrap">
+            <table class="records results">
+                <thead>
+                    <tr><th>Condition</th><th>Δ RTT ms</th><th>Δ Setup ms</th><th>Δ Jitter ms</th></tr>
+                </thead>
+                <tbody id="overheadBody"></tbody>
+            </table>
+        </div>
+        <p class="status">Positive = TURN is slower than direct P2P under the same condition.</p>
+    </section>
+
+    <!-- 4. Charts -->
+    <section class="card">
+        <h2>Charts</h2>
+        <div class="legend">
+            <span><span class="swatch" style="background: var(--series-1)"></span>Direct P2P</span>
+            <span><span class="swatch" style="background: var(--series-2)"></span>TURN relay</span>
+            <span>Whiskers = ± 1 SD</span>
+        </div>
+        <div id="charts" class="charts"></div>
+    </section>
+
+    <section class="card notes">
+        <h2>How these numbers are calculated</h2>
+        <ul>
+            <li>Each call contributes its own average for RTT, jitter and bitrate, and its final cumulative value for packet loss and concealed audio.</li>
+            <li>Mean and SD are then taken across the runs of each condition and mode. SD is the sample standard deviation (divides by n − 1), so it needs at least 2 runs.</li>
+            <li>Call setup time is measured by the caller only, from creating the offer to <code>connectionState = "connected"</code>.</li>
+            <li>Calls without a condition label are left out. Mode comes from the ICE policy the call used (<code>?relay=1</code> = TURN relay).</li>
+        </ul>
+    </section>
+</div>
+
+<div id="tooltip" class="tooltip" role="tooltip" hidden></div>
+
+<script src="config.js"></script>
+<script src="stats.js"></script>
+<script src="recorder.js"></script>
+<script src="analysis-data.js"></script>
+<script src="analysis.js"></script>
+</body>
+</html>
