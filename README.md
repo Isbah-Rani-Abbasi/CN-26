@@ -11,7 +11,7 @@ Design rationale, packet-capture analysis, results and discussion are in the **T
 
 | Deliverable | Where in this repository |
 |---|---|
-| Project proposal | `Project_Proposal.pdf` |
+| Project proposal | `Project Proposal.pdf` |
 | Architecture diagram + addressing plan | `ARCHITECTURE.md` |
 | Packet capture evidence | `captures/*.pcapng` and `captures/Annotated_Screenshots.pdf` |
 | Experimental evaluation | `experimental-evaluation/` (raw CSV/JSON, summary, charts) and Section 7 of the report |
